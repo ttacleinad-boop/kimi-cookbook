@@ -1,4 +1,5 @@
 import {
+  createHash,
   createHmac,
   randomBytes,
   scrypt as scryptCallback,
@@ -134,7 +135,9 @@ async function verifyPassword(password: string): Promise<boolean> {
     );
     return false;
   }
-  if (password !== secret) return false;
+  const actual = createHash('sha256').update(password).digest();
+  const expected = createHash('sha256').update(secret).digest();
+  if (!timingSafeEqual(actual, expected)) return false;
   await setAnalyticsPasswordHash(USERNAME, await hashPassword(password));
   return true;
 }
